@@ -58,4 +58,86 @@ router.get("/", async (req, res) => {
   }
 });
 
+// POST /api/projects/:projectId/tasks
+router.post("/", async (req, res) => {
+  const projectIdResult = z.string().uuid().safeParse(
+    (req.params as { projectId: string }).projectId,
+  );
+
+  if (!projectIdResult.success) {
+    res.status(400).json({ error: "Invalid project ID" });
+    return;
+  }
+
+  const projectId = projectIdResult.data;
+
+  const createTaskSchema = z.object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(5000).optional(),
+    priority: z
+      .enum(["LOW", "MEDIUM", "HIGH", "URGENT"])
+      .default("MEDIUM"),
+  });
+
+  const parsed = createTaskSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid task data",
+      details: parsed.error.flatten(),
+    });
+    return;
+  }
+
+  try {
+    // Check that the project exists.
+    const projectResult = await pool.query(
+      "SELECT id FROM projects WHERE id = $1",
+      [projectId],
+    );
+
+    if (projectResult.rows.length === 0) {
+      res.status(404).json({ error: "Project not found" });
+      return;
+    }
+
+    // Find the next position in this project's task list.
+    const positionResult = await pool.query(
+      `SELECT COALESCE(MAX(position), -1) + 1 AS next_position
+       FROM tasks
+       WHERE project_id = $1`,
+      [projectId],
+    );
+
+    const nextPosition = positionResult.rows[0].next_position;
+
+    // Create the task.
+    const result = await pool.query(
+      `INSERT INTO tasks (
+         project_id,
+         title,
+         description,
+         priority,
+         position,
+         creator_id
+       )
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [
+        projectId,
+        parsed.data.title,
+        parsed.data.description ?? null,
+        parsed.data.priority,
+        nextPosition,
+        "adf2ef73-810c-43c7-b023-0541119409eb",
+      ],
+    );
+
+    res.status(201).json({ task: result.rows[0] });
+  } catch (error) {
+    console.error("Failed to create task:", error);
+    res.status(500).json({ error: "Failed to create task" });
+  }
+});
+
 export default router;
