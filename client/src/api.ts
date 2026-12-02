@@ -80,6 +80,36 @@ export async function getProjectTasks(
   return data.tasks;
 }
 
+export async function createTask(
+  projectId: string,
+  title: string,
+  description: string,
+  priority: Task["priority"],
+): Promise<Task> {
+  const response = await fetch(
+    `${API_URL}/api/projects/${encodeURIComponent(projectId)}/tasks`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title,
+        description,
+        priority,
+      }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+
+  const data = (await response.json()) as { task: Task };
+
+  return data.task;
+}
+
 export async function createProject(
   name: string,
   description: string,
