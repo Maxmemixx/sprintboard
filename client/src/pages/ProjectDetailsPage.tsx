@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProject, getProjectTasks } from "../api";
+import { getProject, getProjectTasks, createTask } from "../api";
 import type { Project, Task } from "../api";
 
 function ProjectDetailsPage() {
@@ -12,6 +12,46 @@ function ProjectDetailsPage() {
   const [error, setError] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
   const [tasksLoading, setTasksLoading] = useState(true);
+
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [taskPriority, setTaskPriority] = useState<Task["priority"]>("MEDIUM");
+  const [creatingTask, setCreatingTask] = useState(false);
+  const [taskError, setTaskError] = useState("");
+
+  async function handleCreateTask(event: React.SubmitEvent<HTMLFormElement>,) 
+  {
+    event.preventDefault();
+
+    if (!projectId) {
+      setTaskError("Missing project ID.");
+      return;
+    }
+
+    try {
+      setCreatingTask(true);
+      setTaskError("");
+
+      const newTask = await createTask(
+        projectId,
+        taskTitle,
+        taskDescription,
+        taskPriority,
+      );
+
+      setTasks((currentTasks) => [...currentTasks, newTask]);
+
+      setTaskTitle("");
+      setTaskDescription("");
+      setTaskPriority("MEDIUM");
+    } catch (err) {
+      setTaskError(
+        err instanceof Error ? err.message : "Could not create task.",
+      );
+    } finally {
+      setCreatingTask(false);
+    }
+  }
 
   useEffect(() => {
     if (!projectId) {
@@ -82,6 +122,54 @@ function ProjectDetailsPage() {
 
             <section className="tasks-section">
               <h2>Tasks</h2>
+
+              <form onSubmit={handleCreateTask} className="task-form">
+              <div>
+                <label htmlFor="task-title">Task title</label>
+                <input
+                  id="task-title"
+                  type="text"
+                  value={taskTitle}
+                  onChange={(event) => setTaskTitle(event.target.value)}
+                  placeholder="e.g. Build login page"
+                  maxLength={200}
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="task-description">Description</label>
+                <textarea
+                  id="task-description"
+                  value={taskDescription}
+                  onChange={(event) => setTaskDescription(event.target.value)}
+                  placeholder="Describe what needs to be done..."
+                  maxLength={5000}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="task-priority">Priority</label>
+                <select
+                  id="task-priority"
+                  value={taskPriority}
+                  onChange={(event) =>
+                    setTaskPriority(event.target.value as Task["priority"])
+                  }
+                >
+                  <option value="LOW">Low</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HIGH">High</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
+              </div>
+
+              <button type="submit" disabled={creatingTask}>
+                {creatingTask ? "Creating..." : "Create task"}
+              </button>
+
+              {taskError && <p role="alert">{taskError}</p>}
+            </form>
 
               {tasksLoading ? (
                 <p>Loading tasks...</p>
