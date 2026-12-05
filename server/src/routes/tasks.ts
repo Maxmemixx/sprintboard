@@ -140,4 +140,55 @@ router.post("/", async (req, res) => {
   }
 });
 
+// PATCH /api/projects/:projectId/tasks/:taskId
+router.patch("/:taskId", async (req, res) => {
+  const projectIdResult = z.string().uuid().safeParse(
+    (req.params as unknown as {
+      projectId: string;
+      taskId: string;
+    }).projectId,
+  );
+
+  const taskIdResult = z.string().uuid().safeParse(req.params.taskId);
+
+  if (!projectIdResult.success || !taskIdResult.success) {
+    res.status(400).json({ error: "Invalid project or task ID" });
+    return;
+  }
+
+  const updateTaskSchema = z.object({
+    status: z.enum(["BACKLOG", "TODO", "IN_PROGRESS", "DONE"]),
+  });
+
+  const parsed = updateTaskSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid task data",
+      details: parsed.error.flatten(),
+    });
+    return;
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE tasks
+       SET status = $1
+       WHERE id = $2 AND project_id = $3
+       RETURNING *`,
+      [parsed.data.status, taskIdResult.data, projectIdResult.data],
+    );
+
+    if (result.rows.length === 0) {
+      res.status(404).json({ error: "Task not found" });
+      return;
+    }
+
+    res.json({ task: result.rows[0] });
+  } catch (error) {
+    console.error("Failed to update task:", error);
+    res.status(500).json({ error: "Failed to update task" });
+  }
+});
+
 export default router;
