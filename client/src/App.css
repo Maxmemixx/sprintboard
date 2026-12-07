@@ -331,4 +331,23 @@ h1 {
     font-family: monospace;
     font-size: 14px;
   }
+
+  .task-status-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  }
+
+  .task-status-control label {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  .task-status-control select {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+  }
 }

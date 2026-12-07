@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProject, getProjectTasks, createTask } from "../api";
+import { getProject, getProjectTasks, createTask, updateTaskStatus } from "../api";
 import type { Project, Task } from "../api";
 
 function ProjectDetailsPage() {
@@ -50,6 +50,38 @@ function ProjectDetailsPage() {
       );
     } finally {
       setCreatingTask(false);
+    }
+  }
+
+  async function handleStatusChange(
+  taskId: string,
+  newStatus: Task["status"],
+  ) {
+    if (!projectId) {
+      setTaskError("Missing project ID.");
+      return;
+    }
+
+    try {
+      setTaskError("");
+
+      const updatedTask = await updateTaskStatus(
+        projectId,
+        taskId,
+        newStatus,
+      );
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === taskId ? updatedTask : task,
+        ),
+      );
+    } catch (err) {
+      setTaskError(
+        err instanceof Error
+          ? err.message
+          : "Could not update task status.",
+      );
     }
   }
 
@@ -183,7 +215,26 @@ function ProjectDetailsPage() {
 
                       {task.description && <p>{task.description}</p>}
 
-                      <p>Status: {task.status.replace("_", " ")}</p>
+                      <div className="task-status-control">
+                        <label htmlFor={`status-${task.id}`}>Status</label>
+
+                        <select
+                          id={`status-${task.id}`}
+                          value={task.status}
+                          onChange={(event) =>
+                            handleStatusChange(
+                              task.id,
+                              event.target.value as Task["status"],
+                            )
+                          }
+                        >
+                          <option value="BACKLOG">Backlog</option>
+                          <option value="TODO">To Do</option>
+                          <option value="IN_PROGRESS">In Progress</option>
+                          <option value="DONE">Done</option>
+                        </select>
+                      </div>
+
                       <p>Priority: {task.priority}</p>
                     </article>
                   ))}
