@@ -157,8 +157,14 @@ router.patch("/:taskId", async (req, res) => {
   }
 
   const updateTaskSchema = z.object({
-    status: z.enum(["BACKLOG", "TODO", "IN_PROGRESS", "DONE"]),
-  });
+    title: z.string().trim().min(1).max(200).optional(),
+    description: z.string().trim().max(5000).nullable().optional(),
+    priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
+    status: z.enum(["BACKLOG", "TODO", "IN_PROGRESS", "DONE"]).optional(),
+  }).refine(
+    (data) => Object.keys(data).length > 0,
+    { message: "At least one field must be provided." },
+  );
 
   const parsed = updateTaskSchema.safeParse(req.body);
 
@@ -173,10 +179,25 @@ router.patch("/:taskId", async (req, res) => {
   try {
     const result = await pool.query(
       `UPDATE tasks
-       SET status = $1
-       WHERE id = $2 AND project_id = $3
-       RETURNING *`,
-      [parsed.data.status, taskIdResult.data, projectIdResult.data],
+      SET
+        title = COALESCE($1, title),
+        description = CASE
+          WHEN $2 THEN $3
+          ELSE description
+        END,
+        priority = COALESCE($4, priority),
+        status = COALESCE($5, status)
+      WHERE id = $6 AND project_id = $7
+      RETURNING *`,
+      [
+        parsed.data.title ?? null,
+        parsed.data.description !== undefined,
+        parsed.data.description ?? null,
+        parsed.data.priority ?? null,
+        parsed.data.status ?? null,
+        taskIdResult.data,
+        projectIdResult.data,
+      ],
     );
 
     if (result.rows.length === 0) {
