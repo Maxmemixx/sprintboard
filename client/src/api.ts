@@ -135,6 +135,33 @@ export async function updateTaskStatus(
   return data.task;
 }
 
+export async function updateTask(
+  projectId: string,
+  taskId: string,
+  updates: {
+    title?: string;
+    description?: string | null;
+    priority?: Task["priority"];
+    status?: Task["status"];
+  },
+): Promise<Task> {
+  const response = await fetch(
+    `${API_URL}/api/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+
+  const data = (await response.json()) as { task: Task };
+  return data.task;
+}
+
 export async function createProject(
   name: string,
   description: string,
