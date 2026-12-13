@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProject, getProjectTasks, createTask, updateTaskStatus } from "../api";
+import { getProject, getProjectTasks, createTask, updateTaskStatus, updateTask } from "../api";
 import type { Project, Task } from "../api";
 
 function ProjectDetailsPage() {
@@ -18,6 +18,12 @@ function ProjectDetailsPage() {
   const [taskPriority, setTaskPriority] = useState<Task["priority"]>("MEDIUM");
   const [creatingTask, setCreatingTask] = useState(false);
   const [taskError, setTaskError] = useState("");
+
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editPriority, setEditPriority] = useState<Task["priority"]>("MEDIUM");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   async function handleCreateTask(event: React.SubmitEvent<HTMLFormElement>,) 
   {
@@ -83,6 +89,56 @@ function ProjectDetailsPage() {
           : "Could not update task status.",
       );
     }
+  }
+
+  function handleStartEditing(task: Task) {
+    setEditingTaskId(task.id);
+    setEditTitle(task.title);
+    setEditDescription(task.description ?? "");
+    setEditPriority(task.priority);
+    setTaskError("");
+  }
+
+  async function handleSaveEdit(taskId: string) {
+    if (!projectId) {
+      setTaskError("Missing project ID.");
+      return;
+    }
+
+    if (!editTitle.trim()) {
+      setTaskError("Task title cannot be empty.");
+      return;
+    }
+
+    try {
+      setSavingEdit(true);
+      setTaskError("");
+
+      const updatedTask = await updateTask(projectId, taskId, {
+        title: editTitle.trim(),
+        description: editDescription.trim() || null,
+        priority: editPriority,
+      });
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === taskId ? updatedTask : task,
+        ),
+      );
+
+      setEditingTaskId(null);
+    } catch (err) {
+      setTaskError(
+        err instanceof Error ? err.message : "Could not update task.",
+      );
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  function handleCancelEdit() {
+    setEditingTaskId(null);
+    setTaskError("");
   }
 
   useEffect(() => {
