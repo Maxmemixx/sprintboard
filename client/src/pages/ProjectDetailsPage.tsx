@@ -267,31 +267,98 @@ function ProjectDetailsPage() {
                 <div className="tasks-list">
                   {tasks.map((task) => (
                     <article className="task-card" key={task.id}>
-                      <h3>{task.title}</h3>
+                      {editingTaskId === task.id ? (
+                        <div className="task-edit-form">
+                          <h3>Edit task</h3>
 
-                      {task.description && <p>{task.description}</p>}
+                          <label htmlFor={`edit-title-${task.id}`}>Title</label>
+                          <input
+                            id={`edit-title-${task.id}`}
+                            type="text"
+                            value={editTitle}
+                            onChange={(event) => setEditTitle(event.target.value)}
+                            maxLength={200}
+                            required
+                          />
 
-                      <div className="task-status-control">
-                        <label htmlFor={`status-${task.id}`}>Status</label>
+                          <label htmlFor={`edit-description-${task.id}`}>
+                            Description
+                          </label>
+                          <textarea
+                            id={`edit-description-${task.id}`}
+                            value={editDescription}
+                            onChange={(event) => setEditDescription(event.target.value)}
+                            maxLength={5000}
+                          />
 
-                        <select
-                          id={`status-${task.id}`}
-                          value={task.status}
-                          onChange={(event) =>
-                            handleStatusChange(
-                              task.id,
-                              event.target.value as Task["status"],
-                            )
-                          }
-                        >
-                          <option value="BACKLOG">Backlog</option>
-                          <option value="TODO">To Do</option>
-                          <option value="IN_PROGRESS">In Progress</option>
-                          <option value="DONE">Done</option>
-                        </select>
-                      </div>
+                          <label htmlFor={`edit-priority-${task.id}`}>Priority</label>
+                          <select
+                            id={`edit-priority-${task.id}`}
+                            value={editPriority}
+                            onChange={(event) =>
+                              setEditPriority(event.target.value as Task["priority"])
+                            }
+                          >
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent</option>
+                          </select>
 
-                      <p>Priority: {task.priority}</p>
+                          <div className="task-edit-actions">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveEdit(task.id)}
+                              disabled={savingEdit}
+                            >
+                              {savingEdit ? "Saving..." : "Save"}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={handleCancelEdit}
+                              disabled={savingEdit}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <h3>{task.title}</h3>
+
+                          {task.description && <p>{task.description}</p>}
+
+                          <div className="task-status-control">
+                            <label htmlFor={`status-${task.id}`}>Status</label>
+
+                            <select
+                              id={`status-${task.id}`}
+                              value={task.status}
+                              onChange={(event) =>
+                                handleStatusChange(
+                                  task.id,
+                                  event.target.value as Task["status"],
+                                )
+                              }
+                            >
+                              <option value="BACKLOG">Backlog</option>
+                              <option value="TODO">To Do</option>
+                              <option value="IN_PROGRESS">In Progress</option>
+                              <option value="DONE">Done</option>
+                            </select>
+                          </div>
+
+                          <p>Priority: {task.priority}</p>
+
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditing(task)}
+                          >
+                            Edit
+                          </button>
+                        </>
+                      )}
                     </article>
                   ))}
                 </div>

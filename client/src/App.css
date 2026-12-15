@@ -350,4 +350,37 @@ h1 {
     border-radius: 6px;
     background: white;
   }
+
+  .task-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .task-edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .task-edit-form input,
+  .task-edit-form textarea,
+  .task-edit-form select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font: inherit;
+  }
+
+  .task-edit-form textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
+
+  .task-edit-actions {
+    display: flex;
+    gap: 10px;
+  }
 }
