@@ -212,4 +212,54 @@ router.patch("/:taskId", async (req, res) => {
   }
 });
 
+// DELETE
+router.delete("/:taskId", async (req, res) => {
+  const projectId = (
+    req.params as unknown as {
+      projectId: string;
+      taskId: string;
+    }
+  ).projectId;
+
+  const taskId = req.params.taskId;
+
+  const projectIdResult = z.string().uuid().safeParse(projectId);
+  const taskIdResult = z.string().uuid().safeParse(taskId);
+
+  if (!projectIdResult.success || !taskIdResult.success) {
+    res.status(400).json({
+      error: "Invalid project ID or task ID.",
+    });
+    return;
+  }
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM tasks
+       WHERE id = $1 AND project_id = $2
+       RETURNING id`,
+      [taskIdResult.data, projectIdResult.data],
+    );
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        error: "Task not found.",
+      });
+      return;
+    }
+
+    res.json({
+      message: "Task deleted successfully.",
+      taskId: result.rows[0].id,
+    });
+  } catch (err) {
+    console.error("Failed to delete task:", err);
+
+    res.status(500).json({
+      error: "Could not delete task.",
+    });
+  }
+});
+
+
 export default router;
