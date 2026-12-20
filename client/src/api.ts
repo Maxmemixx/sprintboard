@@ -162,6 +162,22 @@ export async function updateTask(
   return data.task;
 }
 
+export async function deleteTask(
+  projectId: string,
+  taskId: string,
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/api/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+    {
+      method: "DELETE",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+}
+
 export async function createProject(
   name: string,
   description: string,

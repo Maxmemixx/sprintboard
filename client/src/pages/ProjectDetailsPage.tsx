@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getProject, getProjectTasks, createTask, updateTaskStatus, updateTask } from "../api";
+import { getProject, getProjectTasks, createTask, updateTaskStatus, updateTask, deleteTask } from "../api";
 import type { Project, Task } from "../api";
 
 function ProjectDetailsPage() {
@@ -24,6 +24,8 @@ function ProjectDetailsPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editPriority, setEditPriority] = useState<Task["priority"]>("MEDIUM");
   const [savingEdit, setSavingEdit] = useState(false);
+
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
 
   async function handleCreateTask(event: React.SubmitEvent<HTMLFormElement>,) 
   {
@@ -139,6 +141,38 @@ function ProjectDetailsPage() {
   function handleCancelEdit() {
     setEditingTaskId(null);
     setTaskError("");
+  }
+
+  async function handleDeleteTask(taskId: string) {
+    if (!projectId) {
+      setTaskError("Missing project ID.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this task? This action cannot be undone.",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setDeletingTaskId(taskId);
+      setTaskError("");
+
+      await deleteTask(projectId, taskId);
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== taskId),
+      );
+    } catch (err) {
+      setTaskError(
+        err instanceof Error ? err.message : "Could not delete task.",
+      );
+    } finally {
+      setDeletingTaskId(null);
+    }
   }
 
   useEffect(() => {
