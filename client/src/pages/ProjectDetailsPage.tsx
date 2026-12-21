@@ -385,12 +385,23 @@ function ProjectDetailsPage() {
 
                           <p>Priority: {task.priority}</p>
 
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditing(task)}
-                          >
-                            Edit
-                          </button>
+                          <div className="task-actions">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditing(task)}
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              className="delete-button"
+                              onClick={() => handleDeleteTask(task.id)}
+                              disabled={deletingTaskId === task.id}
+                            >
+                              {deletingTaskId === task.id ? "Deleting..." : "Delete"}
+                            </button>
+                          </div>
                         </>
                       )}
                     </article>
