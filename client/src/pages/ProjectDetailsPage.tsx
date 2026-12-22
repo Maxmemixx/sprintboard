@@ -383,7 +383,10 @@ function ProjectDetailsPage() {
                             </select>
                           </div>
 
-                          <p>Priority: {task.priority}</p>
+                          <p className={`task-priority priority-${task.priority.toLowerCase()}`}>
+                            <span>Priority</span>
+                            <strong>{task.priority}</strong>
+                          </p>
 
                           <div className="task-actions">
                             <button
