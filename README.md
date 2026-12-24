@@ -26,9 +26,9 @@ The goal is to create an application where users can organise projects, create a
 ### Task management
 Tasks currently support the following statuses:
 
-- Backlog
 - To Do
 - In Progress
+- Review
 - Done
 
 Tasks also support four priority levels:
