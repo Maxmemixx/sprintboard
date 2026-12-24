@@ -376,9 +376,9 @@ function ProjectDetailsPage() {
                                 )
                               }
                             >
-                              <option value="BACKLOG">Backlog</option>
                               <option value="TODO">To Do</option>
                               <option value="IN_PROGRESS">In Progress</option>
+                              <option value="REVIEW">Review</option>
                               <option value="DONE">Done</option>
                             </select>
                           </div>

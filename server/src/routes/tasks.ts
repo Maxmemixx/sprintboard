@@ -160,7 +160,7 @@ router.patch("/:taskId", async (req, res) => {
     title: z.string().trim().min(1).max(200).optional(),
     description: z.string().trim().max(5000).nullable().optional(),
     priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
-    status: z.enum(["BACKLOG", "TODO", "IN_PROGRESS", "DONE"]).optional(),
+    status: z.enum(["TODO", "IN_PROGRESS", "REVIEW", "DONE"]).optional(),
   }).refine(
     (data) => Object.keys(data).length > 0,
     { message: "At least one field must be provided." },

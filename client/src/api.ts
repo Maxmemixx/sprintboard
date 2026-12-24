@@ -14,7 +14,7 @@ export interface Task {
   project_id: string;
   title: string;
   description: string | null;
-  status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "DONE";
+  status: "TODO" | "IN_PROGRESS" | "REVIEW" | "DONE";
   priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   due_date: string | null;
   position: number;
