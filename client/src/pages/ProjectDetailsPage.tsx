@@ -4,6 +4,16 @@ import { Link, useParams } from "react-router-dom";
 import { getProject, getProjectTasks, createTask, updateTaskStatus, updateTask, deleteTask } from "../api";
 import type { Project, Task } from "../api";
 
+const statusColumns: {
+  status: Task["status"];
+  title: string;
+}[] = [
+  { status: "TODO", title: "To-do" },
+  { status: "IN_PROGRESS", title: "In Progress" },
+  { status: "REVIEW", title: "Review" },
+  { status: "DONE", title: "Done" },
+];
+
 function ProjectDetailsPage() {
   const { projectId } = useParams<{ projectId: string }>();
 
@@ -293,124 +303,177 @@ function ProjectDetailsPage() {
               {taskError && <p role="alert">{taskError}</p>}
             </form>
 
-              {tasksLoading ? (
-                <p>Loading tasks...</p>
-              ) : tasks.length === 0 ? (
-                <p>No tasks yet.</p>
-              ) : (
-                <div className="tasks-list">
-                  {tasks.map((task) => (
-                    <article className="task-card" key={task.id}>
-                      {editingTaskId === task.id ? (
-                        <div className="task-edit-form">
-                          <h3>Edit task</h3>
+            {tasksLoading ? (
+              <p>Loading tasks...</p>
+            ) : (
+              <div className="kanban-board-wrapper">
+                <div className="kanban-board">
+                  {statusColumns.map((column) => {
+                    const columnTasks = tasks.filter(
+                      (task) => task.status === column.status
+                    );
 
-                          <label htmlFor={`edit-title-${task.id}`}>Title</label>
-                          <input
-                            id={`edit-title-${task.id}`}
-                            type="text"
-                            value={editTitle}
-                            onChange={(event) => setEditTitle(event.target.value)}
-                            maxLength={200}
-                            required
-                          />
-
-                          <label htmlFor={`edit-description-${task.id}`}>
-                            Description
-                          </label>
-                          <textarea
-                            id={`edit-description-${task.id}`}
-                            value={editDescription}
-                            onChange={(event) => setEditDescription(event.target.value)}
-                            maxLength={5000}
-                          />
-
-                          <label htmlFor={`edit-priority-${task.id}`}>Priority</label>
-                          <select
-                            id={`edit-priority-${task.id}`}
-                            value={editPriority}
-                            onChange={(event) =>
-                              setEditPriority(event.target.value as Task["priority"])
-                            }
-                          >
-                            <option value="LOW">Low</option>
-                            <option value="MEDIUM">Medium</option>
-                            <option value="HIGH">High</option>
-                            <option value="URGENT">Urgent</option>
-                          </select>
-
-                          <div className="task-edit-actions">
-                            <button
-                              type="button"
-                              onClick={() => handleSaveEdit(task.id)}
-                              disabled={savingEdit}
-                            >
-                              {savingEdit ? "Saving..." : "Save"}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={handleCancelEdit}
-                              disabled={savingEdit}
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                    return (
+                      <section
+                        className="kanban-column"
+                        key={column.status}
+                      >
+                        <div className="kanban-column-header">
+                          <h3>{column.title}</h3>
+                          <span className="kanban-column-count">
+                            {columnTasks.length}
+                          </span>
                         </div>
-                      ) : (
-                        <>
-                          <h3>{task.title}</h3>
 
-                          {task.description && <p>{task.description}</p>}
+                        <div className="kanban-column-tasks">
+                          {columnTasks.length === 0 ? (
+                            <p className="kanban-empty">
+                              No tasks here yet.
+                            </p>
+                          ) : (
+                            columnTasks.map((task) => (
+                              <article
+                                className="task-card"
+                                key={task.id}
+                              >
+                                {editingTaskId === task.id ? (
+                                  <div className="task-edit-form">
+                                    <h3>Edit task</h3>
 
-                          <div className="task-status-control">
-                            <label htmlFor={`status-${task.id}`}>Status</label>
+                                    <label htmlFor={`edit-title-${task.id}`}>
+                                      Title
+                                    </label>
+                                    <input
+                                      id={`edit-title-${task.id}`}
+                                      type="text"
+                                      value={editTitle}
+                                      onChange={(event) =>
+                                        setEditTitle(event.target.value)
+                                      }
+                                      maxLength={200}
+                                      required
+                                    />
 
-                            <select
-                              id={`status-${task.id}`}
-                              value={task.status}
-                              onChange={(event) =>
-                                handleStatusChange(
-                                  task.id,
-                                  event.target.value as Task["status"],
-                                )
-                              }
-                            >
-                              <option value="TODO">To Do</option>
-                              <option value="IN_PROGRESS">In Progress</option>
-                              <option value="REVIEW">Review</option>
-                              <option value="DONE">Done</option>
-                            </select>
-                          </div>
+                                    <label htmlFor={`edit-description-${task.id}`}>
+                                      Description
+                                    </label>
+                                    <textarea
+                                      id={`edit-description-${task.id}`}
+                                      value={editDescription}
+                                      onChange={(event) =>
+                                        setEditDescription(event.target.value)
+                                      }
+                                      maxLength={5000}
+                                    />
 
-                          <p className={`task-priority priority-${task.priority.toLowerCase()}`}>
-                            <span>Priority</span>
-                            <strong>{task.priority}</strong>
-                          </p>
+                                    <label htmlFor={`edit-priority-${task.id}`}>
+                                      Priority
+                                    </label>
+                                    <select
+                                      id={`edit-priority-${task.id}`}
+                                      value={editPriority}
+                                      onChange={(event) =>
+                                        setEditPriority(
+                                          event.target.value as Task["priority"]
+                                        )
+                                      }
+                                    >
+                                      <option value="LOW">Low</option>
+                                      <option value="MEDIUM">Medium</option>
+                                      <option value="HIGH">High</option>
+                                      <option value="URGENT">Urgent</option>
+                                    </select>
 
-                          <div className="task-actions">
-                            <button
-                              type="button"
-                              onClick={() => handleStartEditing(task)}
-                            >
-                              Edit
-                            </button>
+                                    <div className="task-edit-actions">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSaveEdit(task.id)}
+                                        disabled={savingEdit}
+                                      >
+                                        {savingEdit ? "Saving..." : "Save"}
+                                      </button>
 
-                            <button
-                              type="button"
-                              className="delete-button"
-                              onClick={() => handleDeleteTask(task.id)}
-                              disabled={deletingTaskId === task.id}
-                            >
-                              {deletingTaskId === task.id ? "Deleting..." : "Delete"}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </article>
-                  ))}
+                                      <button
+                                        type="button"
+                                        onClick={handleCancelEdit}
+                                        disabled={savingEdit}
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <h3>{task.title}</h3>
+
+                                    {task.description && (
+                                      <p>{task.description}</p>
+                                    )}
+
+                                    <div className="task-status-control">
+                                      <label htmlFor={`status-${task.id}`}>
+                                        Move to
+                                      </label>
+
+                                      <select
+                                        id={`status-${task.id}`}
+                                        value={task.status}
+                                        onChange={(event) =>
+                                          handleStatusChange(
+                                            task.id,
+                                            event.target.value as Task["status"]
+                                          )
+                                        }
+                                      >
+                                        {statusColumns.map((statusColumn) => (
+                                          <option
+                                            key={statusColumn.status}
+                                            value={statusColumn.status}
+                                          >
+                                            {statusColumn.title}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+
+                                    <p
+                                      className={`task-priority priority-${task.priority.toLowerCase()}`}
+                                    >
+                                      <span>Priority</span>
+                                      <strong>{task.priority}</strong>
+                                    </p>
+
+                                    <div className="task-actions">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStartEditing(task)}
+                                      >
+                                        Edit
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        className="delete-button"
+                                        onClick={() => handleDeleteTask(task.id)}
+                                        disabled={deletingTaskId === task.id}
+                                      >
+                                        {deletingTaskId === task.id
+                                          ? "Deleting..."
+                                          : "Delete"}
+                                      </button>
+                                    </div>
+                                  </>
+                                )}
+                              </article>
+                            ))
+                          )}
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
+            )}
             </section>
           </>
         ) : null}
