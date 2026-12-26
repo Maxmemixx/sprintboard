@@ -247,10 +247,6 @@ Some planned functionality has not yet been implemented:
 - User-specific project access and authorisation.
 - Project member management.
 - Task assignment to users.
-- Task comments.
-- Kanban board interface.
-- Automated testing.
-- Production deployment.
 
 The current development setup uses a temporary development user. Authentication and proper access control are planned before the application is considered complete.
 
