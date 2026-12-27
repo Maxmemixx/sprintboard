@@ -48,9 +48,10 @@
 }
 
 .content {
-  width: min(880px, 88%);
+  width: min(1440px, 94%);
   margin: 0 auto;
-  padding: 54px 0 80px;
+  padding: 42px 0 72px;
+  box-sizing: border-box;
 }
 
 /* Page headings */
@@ -284,9 +285,7 @@ h1 {
   font-weight: 700;
 }
 
-/* ==============================
-   TASK SECTION
-================================ */
+/* Task section */
 
 .tasks-section {
   margin-top: 42px;
@@ -303,10 +302,12 @@ h1 {
 
 .task-form {
   display: grid;
-  grid-template-columns: 1fr 180px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
   margin-bottom: 28px;
   padding: 24px;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid #e7ebf2;
   border-radius: 14px;
@@ -319,8 +320,13 @@ h1 {
   gap: 8px;
 }
 
+.task-form > div {
+  min-width: 0;
+  width: 100%;
+}
+
 .task-form > div:nth-child(2) {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .task-form label {
@@ -332,7 +338,10 @@ h1 {
 .task-form input,
 .task-form textarea,
 .task-form select {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 11px 13px;
   color: #202b3c;
   background: #ffffff;
@@ -362,7 +371,7 @@ h1 {
 }
 
 .task-form > button {
-  justify-self: start;
+  justify-self: end;
   padding: 11px 18px;
   color: white;
   background: #4263eb;
@@ -647,16 +656,19 @@ h1 {
 
 .kanban-board-wrapper {
   width: 100%;
-  overflow-x: auto;
+  min-width: 0;
+  overflow-x: visible;
   padding-bottom: 1rem;
 }
 
 .kanban-board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
-  min-width: 1040px;
+  width: 100%;
+  min-width: 0;
   align-items: start;
+  box-sizing: border-box;
 }
 
 .kanban-column {
@@ -767,6 +779,20 @@ h1 {
   box-shadow: inset 0 0 0 2px #64748b;
 }
 
+/* Responsive Kanban layout */
+
+@media (max-width: 1050px) {
+  .kanban-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .kanban-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Styling for small screens */
 
 @media (max-width: 600px) {
@@ -779,8 +805,8 @@ h1 {
   }
 
   .content {
-    width: 90%;
-    padding-top: 36px;
+    width: 92%;
+    padding-top: 32px;
   }
 
   .panel {
