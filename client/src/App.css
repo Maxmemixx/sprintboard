@@ -779,6 +779,45 @@ h1 {
   box-shadow: inset 0 0 0 2px #64748b;
 }
 
+/* Tasks toolbar */
+
+.tasks-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.tasks-toolbar h2 {
+  margin: 0;
+  color: #202b3c;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+
+.create-task-toggle {
+  padding: 10px 16px;
+  color: #ffffff;
+  background: #4263eb;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.create-task-toggle:hover {
+  background: #3451d1;
+}
+
+/* Task form spacing when expanded */
+
+.task-form {
+  margin-bottom: 28px;
+}
+
 /* Responsive Kanban layout */
 
 @media (max-width: 1050px) {

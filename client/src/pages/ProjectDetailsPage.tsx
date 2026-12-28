@@ -152,6 +152,8 @@ function ProjectDetailsPage() {
 
   const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null);
 
+  const [showTaskForm, setShowTaskForm] = useState(false);
+
   // Configure mouse and keyboard drag interactions.
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -453,81 +455,100 @@ function ProjectDetailsPage() {
             </div>
 
             <section className="tasks-section">
-              <h2>Tasks</h2>
-
-              {/* Task creation form */}
-              <form
-                onSubmit={handleCreateTask}
-                className="task-form"
-              >
-                <div>
-                  <label htmlFor="task-title">
-                    Task title
-                  </label>
-
-                  <input
-                    id="task-title"
-                    type="text"
-                    value={taskTitle}
-                    onChange={(event) =>
-                      setTaskTitle(event.target.value)
-                    }
-                    placeholder="e.g. Build login page"
-                    maxLength={200}
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="task-description">
-                    Description
-                  </label>
-
-                  <textarea
-                    id="task-description"
-                    value={taskDescription}
-                    onChange={(event) =>
-                      setTaskDescription(event.target.value)
-                    }
-                    placeholder="Describe what needs to be done..."
-                    maxLength={5000}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="task-priority">
-                    Priority
-                  </label>
-
-                  <select
-                    id="task-priority"
-                    value={taskPriority}
-                    onChange={(event) =>
-                      setTaskPriority(
-                        event.target.value as Task["priority"],
-                      )
-                    }
-                  >
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                    <option value="URGENT">Urgent</option>
-                  </select>
-                </div>
+              <div className="tasks-toolbar">
+                <h2>Tasks</h2>
 
                 <button
-                  type="submit"
-                  disabled={creatingTask}
+                  type="button"
+                  className="create-task-toggle"
+                  onClick={() =>
+                    setShowTaskForm((current) => !current)
+                  }
+                  aria-expanded={showTaskForm}
+                  aria-controls="create-task-form"
                 >
-                  {creatingTask
-                    ? "Creating..."
-                    : "Create task"}
+                  {showTaskForm
+                    ? "Cancel"
+                    : "+ Create task"}
                 </button>
+              </div>
 
-                {taskError && (
-                  <p role="alert">{taskError}</p>
-                )}
-              </form>
+              {/* Task creation form */}
+              {showTaskForm && (
+                <form
+                  id="create-task-form"
+                  onSubmit={handleCreateTask}
+                  className="task-form"
+                >
+                  <div>
+                    <label htmlFor="task-title">
+                      Task title
+                    </label>
+
+                    <input
+                      id="task-title"
+                      type="text"
+                      value={taskTitle}
+                      onChange={(event) =>
+                        setTaskTitle(event.target.value)
+                      }
+                      placeholder="e.g. Build login page"
+                      maxLength={200}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="task-description">
+                      Description
+                    </label>
+
+                    <textarea
+                      id="task-description"
+                      value={taskDescription}
+                      onChange={(event) =>
+                        setTaskDescription(event.target.value)
+                      }
+                      placeholder="Describe what needs to be done..."
+                      maxLength={5000}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="task-priority">
+                      Priority
+                    </label>
+
+                    <select
+                      id="task-priority"
+                      value={taskPriority}
+                      onChange={(event) =>
+                        setTaskPriority(
+                          event.target.value as Task["priority"],
+                        )
+                      }
+                    >
+                      <option value="LOW">Low</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="HIGH">High</option>
+                      <option value="URGENT">Urgent</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={creatingTask}
+                  >
+                    {creatingTask
+                      ? "Creating..."
+                      : "Create task"}
+                  </button>
+
+                  {taskError && (
+                    <p role="alert">{taskError}</p>
+                  )}
+                </form>
+              )}
 
               {/* Kanban board */}
               {tasksLoading ? (
