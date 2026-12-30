@@ -687,36 +687,6 @@ function ProjectDetailsPage() {
                                           <p>{task.description}</p>
                                         )}
 
-                                        <div className="task-status-control">
-                                          <label
-                                            htmlFor={`status-${task.id}`}
-                                          >
-                                            Move to
-                                          </label>
-
-                                          <select
-                                            id={`status-${task.id}`}
-                                            value={task.status}
-                                            onChange={(event) =>
-                                              handleStatusChange(
-                                                task.id,
-                                                event.target.value as Task["status"],
-                                              )
-                                            }
-                                          >
-                                            {statusColumns.map(
-                                              (statusColumn) => (
-                                                <option
-                                                  key={statusColumn.status}
-                                                  value={statusColumn.status}
-                                                >
-                                                  {statusColumn.title}
-                                                </option>
-                                              ),
-                                            )}
-                                          </select>
-                                        </div>
-
                                         <p
                                           className={`task-priority priority-${task.priority.toLowerCase()}`}
                                         >

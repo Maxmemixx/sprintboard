@@ -429,31 +429,6 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-/* Task status */
-
-.task-status-control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.task-status-control label {
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.task-status-control select {
-  padding: 7px 10px;
-  color: #344054;
-  background: #f8faff;
-  border: 1px solid #dce2ec;
-  border-radius: 7px;
-  font-size: 13px;
-  cursor: pointer;
-}
-
 /* Task priority */
 
 .task-priority {
