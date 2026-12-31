@@ -488,9 +488,9 @@ h1 {
 }
 
 .task-actions button:not(.delete-button) {
-  color: #4263eb;
+  color: #234be9;
   background: #edf0ff;
-  border: 1px solid #dce3ff;
+  border: 1px solid #8da2f3;
 }
 
 .task-actions button:not(.delete-button):hover {
@@ -498,9 +498,9 @@ h1 {
 }
 
 .task-actions .delete-button {
-  color: #c0393d;
+  color: #c0191f;
   background: #fff1f1;
-  border: 1px solid #f5d1d1;
+  border: 1px solid #e75454;
 }
 
 .task-actions .delete-button:hover:not(:disabled) {
